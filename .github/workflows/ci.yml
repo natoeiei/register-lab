@@ -6,11 +6,8 @@ name: CI - รันชุดเทสต์
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  # TODO (1) ชั่วโมงที่ 9 ขั้นที่ 4: เติม push: ให้มันรันเองทุกครั้งที่เรา push
+  # TODO (2) ชั่วโมงที่ 11 ขั้นที่ 1: เติม pull_request: ให้มันรันตอนเปิด PR
 
 jobs:
   test:
@@ -22,6 +19,9 @@ jobs:
 
       - name: ยืนเว็บที่จะทดสอบขึ้นมาก่อน
         run: |
+          docker compose up -d --wait
+          docker compose ps
+          
           echo "ยังไม่ได้สั่งให้เว็บยืนขึ้น (นี่คือ TODO ข้อ 3)"
           # TODO (3) ชั่วโมงที่ 9 ขั้นที่ 5: ลบบรรทัด echo ข้างบน แล้วใส่ 2 บรรทัดนี้
           #     docker compose up -d --wait
@@ -39,11 +39,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           playwright install --with-deps chromium
+          
+          # TODO (4) ชั่วโมงที่ 9 ขั้นที่ 6: เติมคำสั่งลงเบราว์เซอร์ให้ playwright
+          #          ใบลงมือ ชม.9 ขั้นที่ 6 มีคำสั่งเต็มให้ก๊อป
 
       - name: รันชุดเทสต์
         env:
           BASE_URL: http://localhost:8080/
-        run: pytest --maxfail=1 --disable-warnings -q --tb=short --junitxml=test-results/results.xml
+        run: pytest
 
       - name: เทสต์ fail แล้วดู log ของเว็บด้วย ไม่ใช่ดูแค่ log ของเทสต์
         if: failure()
