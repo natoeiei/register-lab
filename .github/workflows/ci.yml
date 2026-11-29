@@ -5,8 +5,12 @@ name: CI - รันชุดเทสต์
 
 on:
   workflow_dispatch:
-  # TODO (1) ชั่วโมงที่ 9 ขั้นที่ 4: เติม push: ให้มันรันเองทุกครั้งที่เรา push
-  # TODO (2) ชั่วโมงที่ 11 ขั้นที่ 1: เติม pull_request: ให้มันรันตอนเปิด PR
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   test:
@@ -34,15 +38,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          # TODO (4) ชั่วโมงที่ 9 ขั้นที่ 6: เติมคำสั่งลงเบราว์เซอร์ให้ playwright
-          #          ใบลงมือ ชม.9 ขั้นที่ 6 มีคำสั่งเต็มให้ก๊อป
+          playwright install --with-deps chromium
 
       - name: รันชุดเทสต์
         env:
           BASE_URL: http://localhost:8080/
-        run: |
-          echo "ยังไม่ได้สั่งรันเทสต์ (นี่คือ TODO ข้อ 5)"
-          # TODO (5) ชั่วโมงที่ 9 ขั้นที่ 7: ลบบรรทัด echo ข้างบน แล้วใส่คำสั่ง pytest
+        run: pytest --maxfail=1 --disable-warnings -q --tb=short --junitxml=test-results/results.xml
 
       - name: เทสต์ fail แล้วดู log ของเว็บด้วย ไม่ใช่ดูแค่ log ของเทสต์
         if: failure()
